@@ -1,0 +1,23 @@
+# No published host port. sprout-local-router routes spaced-repetition-flashcards.localhost to this
+# container, so every project can run at once without picking a port.
+#   https://github.com/SproutOS-Agents/sprout-local-router
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_HOST_URL: http://spaced-repetition-flashcards.localhost
+    # .env is gitignored and holds the real keys; never baked into the image.
+    env_file: .env
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.spaced-repetition-flashcards.rule=Host(`spaced-repetition-flashcards.localhost`)"
+      - "traefik.http.routers.spaced-repetition-flashcards.entrypoints=web"
+      - "traefik.http.services.spaced-repetition-flashcards.loadbalancer.server.port=3000"
+    networks: [sprout]
+
+networks:
+  sprout:
+    name: sprout
+    external: true
